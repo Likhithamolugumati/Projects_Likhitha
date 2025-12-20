@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Unsplash Images</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body {
+            background-image: url("https://cdn.wallpapersafari.com/59/13/e4Ca6p.jpg");
+        }
+        #head {
+            color:rgba(71, 61, 139, 0.84);
+            font-family: cursive;
+            margin-top: 30px;
+            margin-left: 620px;
+        }
+        #container {
+            margin-left: 10px;
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+        }
+        .image {
+            height: 250px;
+            width: 250px;
+            border-radius: 10px;
+            margin: 20px;
+        }
+        .image:hover {
+            /* transform: translate(2px, 3px); */
+            transition: transform 0.2s ease;
+            box-shadow: 0px 0px 10px rgba(128, 128, 128, 0.509);
+            transform: scale(1.03);
+        }    
+        #search {
+            padding: 10px;
+            font-family: cursive;
+            cursor: pointer;
+            border: none;
+            width: 500px;
+            border-radius: 15px;
+            margin-left: 500px;
+        }
+        #search:hover {
+            border: 1px solid cornflowerblue;
+            box-shadow: 0px 0px 5px rgba(218, 165, 32, 0.221);
+        }
+        #button {
+            background-image: url("./search.png");
+            background-repeat: no-repeat;
+            background-size: cover;
+            height: 40px;
+            border: none;
+            position: relative;
+            border-radius: 20px;
+            top: 3px;
+            padding: 13px;
+            width: 45px;
+        }
+        #load {
+            color: white;
+            display: none;
+            padding: 10px;
+            width: 200px;
+            font-family: cursive;
+            margin-left: 650px;
+            background-color:rgba(100, 148, 237, 0.671);
+            border: none;
+            border-radius: 50px;
+        }
+        #load:hover {
+            color: white;
+            cursor: pointer;
+            box-shadow: 20px 5px 30px rgba(100, 148, 237, 0.712) inset;
+        }
+        i {
+            margin-left: 5px;
+        }
+        #previewBox {
+            display: none;
+            position: fixed;
+            top: 0px;
+            left: 0px;
+            height: 100%;
+            width: 100%;
+            background: rgba(128, 128, 128, 0.205);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        #previewBox img{
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 10px;
+        }
+        #close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            color: black;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #close:hover {
+            color: red;
+        }
+        .blur {
+            filter: blur(10px);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 id="head">Explore Your Images</h1>
+    <form action="submit" id="form">
+        <input type="search" id="search" name="search" placeholder="Image Generator..."  required>
+         <button id="button"></button>
+    </form>
+    <div id="container"></div>
+    <button id="load">See More<i class="fa fa-refresh"></i></button>
+
+    <div id="previewBox">
+        <span id="close" >&times;</span>
+        <img id="previewImg">
+    </div>
+
+    <script>
+        let search = document.getElementById("search")
+        let form = document.getElementById("form")
+        let container = document.getElementById("container")
+        let load = document.getElementById("load")
+        let previewBox = document.getElementById("previewBox")
+        let previewImg = document.getElementById("previewImg")
+        let close = document.getElementById("close");
+
+        let accessKey = "ndSC6BFH7PVCJfGJG_wVPU3p2kCBqOyvuKVS2DnuqZU";
+        // let url = "https://api.unsplash.com/photos?query=office";
+        // let clientId = "Client-ID ndSC6BFH7PVCJfGJG_wVPU3p2kCBqOyvuKVS2DnuqZU";
+        // let headerClient = "ndSC6BFH7PVCJfGJG_wVPU3p2kCBqOyvuKVS2DnuqZU";
+        
+        // let header = {
+        //     method: "GET",
+        //     headers: {
+        //         authorization: clientId
+        //     },
+        // }
+        // let regular = await fetch(url,header);
+        //    fetchData(url, header).then(console.log)
+        let page = 1;
+        let query = "";
+
+        async function fetchImages() {
+            const url = `https://api.unsplash.com/search/photos?page=${page}&query=${query}&per_page= 25&client_id=${accessKey}`;
+            let regular = await fetch(url);
+            let data = await regular.json();
+
+            if (page === 1) {
+                container.innerHTML = "";
+            }
+
+            if (data.results.lenght === 0) { 
+                container.innerHTML = "<p> No Images Found </p>";
+                load.style.display = "none";
+                return;
+            }
+            
+            data.results.forEach(image => {
+                const img = document.createElement("img");
+                img.src = image.urls.small;
+                img.classList = "image"
+                img.addEventListener("click", () => {
+                    previewImg.src = image.urls.regular;
+                    previewBox.style.display = "flex"
+                    container.classList.add("blur")
+                });
+                container.appendChild(img);
+            });
+
+            load.style.display = "block";
+        }
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            query = search.value;
+            page = 1;
+            if (query) fetchImages();  
+        });
+
+        load.addEventListener("click", () => {
+            page++;
+            fetchImages();
+        });
+
+        close.addEventListener("click", () => {
+            previewBox.style.display = "none";
+            container.classList.remove("blur");
+        });
+
+    </script>
+</body>
+
+</html>
